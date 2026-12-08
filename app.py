@@ -17,6 +17,7 @@ with st.sidebar:
                             'Stroke Prediction'],
                            icons=['house', 'heart', 'person', 'activity'],
                            default_index=0)
+    st.warning('Student project. Not medical advice: do not make health decisions from these results.')
 
 # Home page
 if selected == 'Home':
@@ -44,21 +45,21 @@ if selected == 'Heart Disease Prediction':
     col1, col2 = st.columns(2)
 
     with col1:
-        age = st.text_input('Age')
-        sex = st.text_input('Sex (1 = male; 0 = female)')
-        cp = st.text_input('Chest Pain Type (cp)')
-        trestbps = st.text_input('Resting Blood Pressure (trestbps in mm Hg)')
-        chol = st.text_input('Cholesterol (chol in mg/dl)')
-        fbs = st.text_input('Fasting Blood Sugar (fbs > 120 mg/dl, 1 = true; 0 = false)')
-        restecg = st.text_input('Resting Electrocardiographic Results (restecg)')
+        age = st.number_input('Age', min_value=0.0, max_value=120.0, value=None)
+        sex = st.selectbox('Sex (1 = male; 0 = female)', [0, 1], index=None)
+        cp = st.selectbox('Chest Pain Type (cp)', [0, 1, 2, 3], index=None)
+        trestbps = st.number_input('Resting Blood Pressure (trestbps in mm Hg)', min_value=0.0, value=None)
+        chol = st.number_input('Cholesterol (chol in mg/dl)', min_value=0.0, value=None)
+        fbs = st.selectbox('Fasting Blood Sugar (fbs > 120 mg/dl, 1 = true; 0 = false)', [0, 1], index=None)
+        restecg = st.selectbox('Resting Electrocardiographic Results (restecg)', [0, 1, 2], index=None)
 
     with col2:
-        thalach = st.text_input('Maximum Heart Rate Achieved (thalach)')
-        exang = st.text_input('Exercise Induced Angina (exang, 1 = yes; 0 = no)')
-        oldpeak = st.text_input('ST Depression Induced by Exercise Relative to Rest (oldpeak)')
-        slope = st.text_input('Slope of the Peak Exercise ST Segment (slope)')
-        ca = st.text_input('Number of Major Vessels Colored by Fluoroscopy (ca)')
-        thal = st.text_input('Thalassemia (thal, 3 = normal; 6 = fixed defect; 7 = reversible defect)')
+        thalach = st.number_input('Maximum Heart Rate Achieved (thalach)', min_value=0.0, value=None)
+        exang = st.selectbox('Exercise Induced Angina (exang, 1 = yes; 0 = no)', [0, 1], index=None)
+        oldpeak = st.number_input('ST Depression Induced by Exercise Relative to Rest (oldpeak)', min_value=0.0, value=None)
+        slope = st.selectbox('Slope of the Peak Exercise ST Segment (slope)', [0, 1, 2], index=None)
+        ca = st.selectbox('Number of Major Vessels Colored by Fluoroscopy (ca)', [0, 1, 2, 3, 4], index=None)
+        thal = st.selectbox('Thalassemia code (thal): 1, 2 or 3, as in the training data', [1, 2, 3], index=None)
 
     # Prediction logic
     heart_disease_diagnosis = ''
@@ -90,7 +91,7 @@ if selected == 'Heart Disease Prediction':
             else:
                 heart_disease_diagnosis = 'The patient is not likely to have heart disease.'
 
-        except ValueError:
+        except (TypeError, ValueError):  # TypeError: a field left empty
             heart_disease_diagnosis = 'Please enter valid numeric values for all fields.'
 
         st.success(heart_disease_diagnosis)
@@ -106,16 +107,16 @@ if selected == 'Diabetes Prediction':
     col1, col2 = st.columns(2)
 
     with col1:
-        pregnancies = st.text_input('Pregnancies')
-        glucose = st.text_input('Glucose Level')
-        blood_pressure = st.text_input('Blood Pressure (mm Hg)')
-        skin_thickness = st.text_input('Skin Thickness (mm)')
+        pregnancies = st.number_input('Pregnancies', min_value=0.0, value=None)
+        glucose = st.number_input('Glucose Level', min_value=0.0, value=None)
+        blood_pressure = st.number_input('Blood Pressure (mm Hg)', min_value=0.0, value=None)
+        skin_thickness = st.number_input('Skin Thickness (mm)', min_value=0.0, value=None)
 
     with col2:
-        insulin = st.text_input('Insulin Level (mu U/ml)')
-        bmi = st.text_input('BMI (Body Mass Index)')
-        diabetes_pedigree_function = st.text_input('Diabetes Pedigree Function')
-        age = st.text_input('Age')
+        insulin = st.number_input('Insulin Level (mu U/ml)', min_value=0.0, value=None)
+        bmi = st.number_input('BMI (Body Mass Index)', min_value=0.0, value=None)
+        diabetes_pedigree_function = st.number_input('Diabetes Pedigree Function', min_value=0.0, value=None)
+        age = st.number_input('Age', min_value=0.0, max_value=120.0, value=None)
 
     # Prediction logic
     diab_diagnosis = ''
@@ -142,7 +143,7 @@ if selected == 'Diabetes Prediction':
             else:
                 diab_diagnosis = 'The patient is not likely to have diabetes.'
 
-        except ValueError:
+        except (TypeError, ValueError):  # TypeError: a field left empty
             diab_diagnosis = 'Please enter valid numeric values for all fields.'
 
         st.success(diab_diagnosis)
@@ -158,18 +159,18 @@ if selected == 'Stroke Prediction':
     col1, col2 = st.columns(2)
 
     with col1:
-        gender = st.text_input('Gender (1 = Male, 0 = Female)')
-        age = st.text_input('Age')
-        hypertension = st.text_input('Hypertension (1 = Yes, 0 = No)')
-        heart_disease = st.text_input('Heart Disease (1 = Yes, 0 = No)')
-        ever_married = st.text_input('Ever Married (1 = Yes, 0 = No)')
+        gender = st.selectbox('Gender (1 = Male, 0 = Female)', [0, 1], index=None)
+        age = st.number_input('Age', min_value=0.0, max_value=120.0, value=None)
+        hypertension = st.selectbox('Hypertension (1 = Yes, 0 = No)', [0, 1], index=None)
+        heart_disease = st.selectbox('Heart Disease (1 = Yes, 0 = No)', [0, 1], index=None)
+        ever_married = st.selectbox('Ever Married (1 = Yes, 0 = No)', [0, 1], index=None)
 
     with col2:
-        work_type = st.text_input('Work Type (0 = Private, 1 = Self-employed, 2 = Govt Job, 3 = Children, 4 = Never worked)')
-        residence_type = st.text_input('Residence Type (1 = Urban, 0 = Rural)')
-        avg_glucose_level = st.text_input('Average Glucose Level (mg/dL)')
-        bmi = st.text_input('BMI (Body Mass Index)')
-        smoking_status = st.text_input('Smoking Status (0 = Never smoked, 1 = Formerly smoked, 2 = Smokes, 3 = Unknown)')
+        work_type = st.selectbox('Work Type (0 = Private, 1 = Self-employed, 2 = Govt Job, 3 = Children, 4 = Never worked)', [0, 1, 2, 3, 4], index=None, help='Unverified: the training code is missing, so these codes may not match the model.')
+        residence_type = st.selectbox('Residence Type (1 = Urban, 0 = Rural)', [0, 1], index=None)
+        avg_glucose_level = st.number_input('Average Glucose Level (mg/dL)', min_value=0.0, value=None)
+        bmi = st.number_input('BMI (Body Mass Index)', min_value=0.0, value=None)
+        smoking_status = st.selectbox('Smoking Status (0 = Never smoked, 1 = Formerly smoked, 2 = Smokes, 3 = Unknown)', [0, 1, 2, 3], index=None)
 
     # Prediction logic
     stroke_diagnosis = ''
@@ -202,7 +203,7 @@ if selected == 'Stroke Prediction':
             else:
                 stroke_diagnosis = 'The patient is not likely to have a stroke.'
 
-        except ValueError:
+        except (TypeError, ValueError):  # TypeError: a field left empty
             stroke_diagnosis = 'Please enter valid numeric values for all fields.'
 
         st.success(stroke_diagnosis)  
