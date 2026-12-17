@@ -1,38 +1,67 @@
-# Multiple Disease Prediction
+# Heart disease and diabetes risk demo
 
-A Streamlit app with three forms (heart disease, diabetes, stroke) that each run a saved
-scikit-learn model on the values you type in.
-
-> **Not medical advice.** This is a student machine-learning project. Do not use it to make any
-> health decision.
+Two explainable models that estimate a risk, show what moved the estimate, and say how often they are
+wrong. **Not medical advice.**
 
 **[Try the live demo](https://himanshubisht7.github.io/multiple-disease-prediction/)**. It runs in your browser and sends nothing anywhere.
 
-**Tech:** Python, scikit-learn, Streamlit.
+## Results
+
+Every number comes from patients the model had not seen. Full detail in the [model card](MODEL_CARD.md).
+
+| Model | ROC AUC | Cases caught | Healthy cleared |
+|---|---|---|---|
+| Heart disease | 0.91 | 85% | 80% |
+| Heart disease, without scan results | 0.87 | 84% | 70% |
+| Diabetes | 0.83 | 85% | 64% |
+
+The heart model was also run, unchanged, on three other hospitals: AUC 0.89 in Budapest, but 0.75 in
+Long Beach and Zurich/Basel (without scan results), where the cut-off raises many false alarms.
+
+## What was wrong before, and how it was fixed
+
+This started as a student app with three saved models and no training code.
+
+| Problem found | Fix |
+|---|---|
+| The heart model was trained on a file with reversed labels and renumbered codes, so the app first gave the opposite answer. | Retrained on the original UCI files, using their documented codes. |
+| The old diabetes model missed 43% of diabetic patients, even on the data it learned from. | Cut-off chosen to catch 85% of cases. |
+| Nothing could be reproduced or checked. | `train.py` rebuilds both models and every number; CI verifies it. |
+| Any number was accepted, including a glucose of 0. | Impossible values are refused; values the study never saw are flagged. |
+| The stroke model used data whose origin cannot be verified. | Removed, see below. |
+
+### Why there is no stroke model
+
+The usual public stroke dataset has no documented origin, and a
+[2026 study in BMC Medicine](https://doi.org/10.1186/s12916-026-04981-y) found signs that it is
+unreliable and advised against using it. A model cannot be more correct than its data.
+
+## Choices
+
+- **Logistic regression.** In nested cross-validation it matched or beat an RBF SVM, a random forest
+  and gradient boosting on both datasets, and its reasoning can be shown.
+- **Two heart models.** Fluoroscopy and thallium results often do not exist. Instead of guessing them,
+  a second model trained without them is used.
+- **Fewer diabetes questions.** Insulin and skin thickness did not improve the score, so they are not asked.
+- **One set of numbers.** `train.py` writes `docs/model.json`; the Python app and the web page both read it,
+  and a test checks they agree with scikit-learn on every study patient.
 
 ## Run
-Needs Python 3.11 or 3.12.
+
+Needs Python 3.11.
+
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
 ```
-Run it from the project folder, because the model files are loaded by relative path.
-Test with `pip install pytest && pytest`.
 
-## The heart model's classes
-In this model, class **0 means disease** and class 1 means healthy. Exercise angina, ST depression and
-more blocked vessels all push towards class 0, and the widely shared Kaggle copy of the UCI heart data
-is known to have its target flipped. The app used to read it the other way round.
+To retrain and test (Node is needed for the web page test):
 
-## Web demo
-`docs/` is a static page for GitHub Pages. The three models are linear, so the page applies their
-weights directly and gives the same answers. Run `python build_demo.py` after replacing a model.
+```bash
+pip install -r requirements-train.txt
+python train.py      # rebuilds the models and MODEL_CARD.md
+python compare.py    # why logistic regression, and why these questions
+pytest
+```
 
-## Known limitations
-- The training code and datasets are not in this repository, so the models cannot be reproduced or
-  evaluated from here.
-- **Stroke "work type" codes are unverified.** The values stored in the model do not line up with the
-  app's list, so that input may be interpreted wrongly.
-- The meaning of the thalassemia codes 1, 2 and 3 is not documented.
-- Only negative numbers are rejected; unrealistic large values are still accepted.
-- The tests check that the app works, not that the predictions are right.
+Data credits and licences: [data/SOURCES.md](data/SOURCES.md).

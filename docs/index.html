@@ -3,136 +3,196 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Disease risk demo (student project)</title>
-<meta name="description" content="A student machine-learning demo for heart disease, diabetes and stroke. Not a medical test.">
+<title>Heart disease and diabetes risk demo</title>
+<meta name="description" content="Explainable logistic regression for heart disease and diabetes, with measured accuracy and limits. Runs in the browser. Not a medical test.">
 <link rel="icon" href="data:,">
 <style>
-  :root { color-scheme: light dark; --bg: #f6f7fb; --surface: #fff; --ink: #0f172a; --muted: #475569; --line: #dfe3ec; --accent: #4338ca; --accent-ink: #fff; --accent-soft: #eef0ff; --edge: #838da3; --warn: #b91c1c; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #0b1020; --surface: #131a2e; --ink: #e8ecf6; --muted: #a3afc6; --line: #26304a; --accent: #9aa8ff; --accent-ink: #0b1020; --accent-soft: #1d2547; --edge: #5f6d91; --warn: #fca5a5; } }
+  :root { color-scheme: light dark; --bg: #f6f7fb; --surface: #fff; --ink: #0f172a; --muted: #475569; --line: #dfe3ec; --accent: #4338ca; --accent-ink: #fff; --accent-soft: #eef0ff; --edge: #838da3; --warn: #b91c1c; --up: #e34948; --down: #2a78d6; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0b1020; --surface: #131a2e; --ink: #e8ecf6; --muted: #a3afc6; --line: #26304a; --accent: #9aa8ff; --accent-ink: #0b1020; --accent-soft: #1d2547; --edge: #5f6d91; --warn: #fca5a5; --up: #e66767; --down: #3987e5; } }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 48px; }
+  main { max-width: 780px; margin: 0 auto; padding: 32px 16px 48px; }
   .stripe { width: 80px; height: 6px; border-radius: 99px; background: linear-gradient(90deg, #0ea5e9, #6366f1, #f43f5e); }
   h1 { margin: 16px 0 4px; font-size: clamp(1.7rem, 5vw, 2.3rem); line-height: 1.15; }
+  h2 { margin: 36px 0 8px; font-size: 1.3rem; }
+  h3 { margin: 18px 0 6px; font-size: 1rem; }
   p { margin: 0; }
   .muted { color: var(--muted); }
   .warning { margin-top: 16px; padding: 12px 16px; border: 1px solid var(--warn); border-left-width: 6px; border-radius: 10px; background: var(--surface); }
-  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 12px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 8px; }
   button { padding: 9px 16px; font: inherit; color: var(--ink); background: var(--accent-soft); border: 1px solid transparent; border-radius: 99px; cursor: pointer; }
   button[aria-pressed="true"], button[type="submit"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
-  button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  form { padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
-  #fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .card, form { padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+  #population { margin-bottom: 12px; font-size: .95rem; }
+  #fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
   label { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; font-size: .92rem; font-weight: 600; }
-  label small { font-weight: 400; color: var(--warn); }
+  label small { font-weight: 400; color: var(--muted); }
   input, select { width: 100%; padding: 9px 10px; font: inherit; font-weight: 400; color: inherit; background: var(--surface); border: 1px solid var(--edge); border-radius: 10px; }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
   #result { margin-top: 16px; }
-  #result:not(:empty) { padding: 16px 18px; background: var(--surface); border: 2px solid var(--accent); border-radius: 14px; }
-  #result strong { display: block; font-size: 1.15rem; }
+  #result:not(:empty) { padding: 18px; background: var(--surface); border: 2px solid var(--accent); border-radius: 14px; }
+  .big { display: block; font-size: 2.6rem; font-weight: 700; line-height: 1.1; }
+  .meter { position: relative; height: 12px; margin: 12px 0 6px; background: var(--accent-soft); border-radius: 99px; }
+  .meter i { display: block; height: 100%; min-width: 4px; background: var(--accent); border-radius: 99px; }
+  .meter b { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+  .note { margin-top: 10px; }
+  .factors { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .factors li { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 10px; align-items: center; font-size: .92rem; }
+  .track { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+  .track span { height: 12px; }
+  .track span:first-child { display: flex; justify-content: flex-end; }
+  .track i { display: block; height: 100%; }
+  .track .up { background: var(--up); border-radius: 0 4px 4px 0; }
+  .track .down { background: var(--down); border-radius: 4px 0 0 4px; }
+  .key { display: flex; gap: 16px; margin: 6px 0 10px; font-size: .85rem; color: var(--muted); }
+  .key i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; font-weight: 600; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 6px; text-align: left; border-bottom: 1px solid var(--line); }
   footer { margin-top: 32px; font-size: .9rem; }
-  footer a { color: var(--accent); }
+  a { color: var(--accent); }
 </style>
 </head>
 <body>
 <main>
   <div class="stripe" aria-hidden="true"></div>
-  <h1>Disease risk demo</h1>
-  <p class="muted">Three small machine-learning models from a student project. They run in your browser: nothing you type is sent anywhere.</p>
-  <p class="warning"><strong>This is not a medical test.</strong> The models are simple and their accuracy has not been checked. Do not make any health decision from them. If you are worried about your health, see a doctor.</p>
+  <h1>Heart disease and diabetes risk demo</h1>
+  <p class="muted">Two explainable models, with their accuracy and limits shown. They run in your browser: nothing you type is sent anywhere.</p>
+  <p class="warning"><strong>This is not a medical test.</strong> Do not make any health decision from it. If you are worried about your health, see a doctor.</p>
 
   <div class="tabs" role="group" aria-label="Condition" id="tabs"></div>
-  <form id="form">
+  <p class="muted" id="population"></p>
+  <form id="form" novalidate>
     <div id="fields"></div>
     <div class="actions">
-      <button type="submit" id="check" disabled>Check</button>
+      <button type="submit" id="estimate" disabled>Estimate</button>
       <button type="button" data-example="low">Fill a lower-risk example</button>
       <button type="button" data-example="high">Fill a higher-risk example</button>
     </div>
   </form>
   <div id="result" role="status"></div>
 
-  <footer class="muted"><a href="https://github.com/HIMANSHUBISHT7/multiple-disease-prediction">View the code</a></footer>
+  <h2>How accurate is it?</h2>
+  <div class="card" id="accuracy"><p class="muted">Loading…</p></div>
+
+  <footer class="muted">
+    Data: <a href="https://archive.ics.uci.edu/dataset/45/heart+disease">UCI Heart Disease</a> (Janosi, Steinbrunn, Pfisterer, Detrano; CC BY 4.0) and
+    <a href="https://www.openml.org/d/37">Pima Indians Diabetes</a>.
+    <a href="https://github.com/HIMANSHUBISHT7/multiple-disease-prediction">Code, tests and model card</a>.
+  </footer>
 </main>
+<script src="predict.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
-const make = (tag, text) => Object.assign(document.createElement(tag), { textContent: text ?? '' });
-const yesNo = [['No', 0], ['Yes', 1]];
-const sexes = [['Female', 0], ['Male', 1]];
-const codes = (...values) => values.map((v) => ['Code ' + v, v]);
-
-// Fields are keyed by the model's own feature names: [label, choices] or [label, min, max].
-const conditions = {
-  heart: {
-    name: 'Heart disease', phrase: 'heart disease', diseaseIs: false, // this model's class 0 is disease
-    fields: {
-      age: ['Age (years)', 1, 120], sex: ['Sex', sexes], cp: ['Chest pain type', codes(0, 1, 2, 3)],
-      trestbps: ['Resting blood pressure (mm Hg)', 50, 250], chol: ['Cholesterol (mg/dl)', 50, 700],
-      fbs: ['Fasting blood sugar above 120 mg/dl', yesNo], restecg: ['Resting ECG result', codes(0, 1, 2)],
-      thalach: ['Maximum heart rate reached', 50, 250], exang: ['Chest pain brought on by exercise', yesNo],
-      oldpeak: ['ST depression during exercise', 0, 10], slope: ['Slope of the ST segment', codes(0, 1, 2)],
-      ca: ['Major vessels seen on fluoroscopy', [0, 1, 2, 3, 4].map((v) => [v, v])], thal: ['Thalassemia code', codes(1, 2, 3)],
-    },
-    low: [30, 0, 2, 115, 180, 0, 1, 185, 0, 0, 2, 0, 2], high: [67, 1, 0, 160, 286, 0, 0, 108, 1, 3, 1, 3, 3],
-  },
-  diabetes: {
-    name: 'Diabetes', phrase: 'diabetes', diseaseIs: true,
-    fields: {
-      Pregnancies: ['Pregnancies', 0, 20], Glucose: ['Glucose level', 0, 400], BloodPressure: ['Blood pressure (mm Hg)', 0, 200],
-      SkinThickness: ['Skin thickness (mm)', 0, 100], Insulin: ['Insulin (mu U/ml)', 0, 900], BMI: ['Body mass index', 0, 80],
-      DiabetesPedigreeFunction: ['Diabetes pedigree function', 0, 3], Age: ['Age (years)', 1, 120],
-    },
-    low: [1, 85, 70, 20, 80, 22, 0.2, 25], high: [6, 180, 80, 30, 150, 38, 0.9, 52],
-  },
-  stroke: {
-    name: 'Stroke', phrase: 'a stroke', diseaseIs: true,
-    fields: {
-      gender: ['Sex', sexes], age: ['Age (years)', 1, 120], hypertension: ['High blood pressure', yesNo],
-      heart_disease: ['Heart disease', yesNo], ever_married: ['Ever married', yesNo],
-      work_type: ['Work type', [['Private', 0], ['Self-employed', 1], ['Government job', 2], ['Children', 3], ['Never worked', 4]],
-        'These codes are unverified and may not match the model.'],
-      Residence_type: ['Home area', [['Rural', 0], ['Urban', 1]]], avg_glucose_level: ['Average glucose level (mg/dl)', 30, 400],
-      bmi: ['Body mass index', 10, 80], smoking_status: ['Smoking', [['Never smoked', 0], ['Formerly smoked', 1], ['Smokes', 2], ['Unknown', 3]]],
-    },
-    low: [0, 30, 0, 0, 0, 0, 1, 90, 23, 0], high: [1, 80, 1, 1, 1, 1, 1, 230, 32, 1],
-  },
-};
-
+const make = (tag, text, className) => Object.assign(document.createElement(tag), { textContent: text ?? '', className: className ?? '' });
+const percent = (v) => Math.round(v * 100) + '%';
 let models, current = 'heart';
 
-function control(key, [label, a, b]) {
+function control(field) {
   const wrap = make('label');
-  wrap.append(make('span', label));
+  wrap.append(make('span', field.label + (field.optional ? ' (optional)' : '')));
   let input;
-  if (Array.isArray(a)) {
+  if (field.options) {
     input = make('select');
-    input.append(new Option('Choose…', ''), ...a.map(([text, value]) => new Option(text, value)));
-    if (b) wrap.append(make('small', b));
+    input.append(new Option('Choose…', ''), ...field.options.map(([text, value]) => new Option(text, value)));
   } else {
-    input = Object.assign(make('input'), { type: 'number', min: a, max: b, step: 'any', inputMode: 'decimal' });
+    input = Object.assign(make('input'), { type: 'number', min: field.min, max: field.max, step: 'any', inputMode: 'decimal' });
   }
-  Object.assign(input, { name: key, required: true });
+  input.name = field.key;
+  if (field.help) wrap.append(make('small', field.help));
   wrap.append(input);
   return wrap;
 }
 
-function show(key) {
-  current = key;
-  for (const b of $('tabs').children) b.setAttribute('aria-pressed', String(b.dataset.key === key));
-  $('fields').replaceChildren(...Object.entries(conditions[key].fields).map(([k, f]) => control(k, f)));
-  $('result').replaceChildren();
+function table(head, rows) {
+  const wrap = make('div', '', 'scroll'), t = make('table');
+  for (const [tag, cells] of [['th', head], ...rows.map((r) => ['td', r])]) {
+    const tr = make('tr');
+    tr.append(...cells.map((c) => make(tag, c)));
+    t.append(tr);
+  }
+  wrap.append(t);
+  return wrap;
 }
 
-$('tabs').append(...Object.entries(conditions).map(([key, c]) => {
-  const b = Object.assign(make('button', c.name), { type: 'button', onclick: () => show(key) });
-  b.dataset.key = key;
-  return b;
-}));
+function accuracy(spec) {
+  const m = spec.metrics.full;
+  const parts = [
+    make('p', `Measured on patients the model had not seen: it catches about ${percent(m.sensitivity)} of real cases and correctly clears ${percent(m.specificity)} of people without the condition. ROC AUC ${m.auc} (95% interval ${m.aucInterval[0]} to ${m.aucInterval[1]}; 0.5 is guessing, 1 is perfect).`),
+    make('h3', 'Do the percentages mean what they say?'),
+    table(['Predicted', 'Patients', 'Average', 'Had it'], m.calibration.map(([range, n, p, o]) => [range, n, percent(p), percent(o)])),
+  ];
+  if (spec.metrics.basic) {
+    const b = spec.metrics.basic;
+    parts.push(make('p', `Without the scan results (${spec.basicDrops.join(' and ')}): ROC AUC ${b.auc}, catches ${percent(b.sensitivity)}, clears ${percent(b.specificity)}.`, 'note'));
+  }
+  if (spec.external) {
+    parts.push(make('h3', 'The same model at other hospitals'),
+      table(['Hospital', 'Patients', 'ROC AUC', 'Cases caught', 'Healthy cleared'],
+        spec.external.map((e) => [e.site, e.patients, e.basic.auc, percent(e.basic.sensitivity), percent(e.basic.specificity)])),
+      make('p', 'Scan results are mostly missing at these hospitals, so this is the model without them. Ranking holds up in Budapest, is weaker at the other two, and there the cut-off raises many false alarms.', 'note'));
+  }
+  $('accuracy').replaceChildren(...parts);
+}
+
+function show(key) {
+  current = key;
+  const spec = models[key];
+  for (const b of $('tabs').children) b.setAttribute('aria-pressed', String(b.dataset.key === key));
+  $('population').textContent = `Estimates the chance of ${spec.outcome}. Studied in ${spec.population}`;
+  $('fields').replaceChildren(...spec.fields.map(control));
+  $('result').replaceChildren();
+  accuracy(spec);
+}
+
+function explain(spec, result) {
+  const label = Object.fromEntries(spec.fields.map((f) => [f.key, f.label]));
+  const head = make('div');
+  head.append(make('span', percent(result.probability), 'big'),
+    make('span', `estimated chance of ${spec.outcome}, among patients like those studied`));
+  const meter = make('div', '', 'meter'), fill = make('i'), cut = make('b');
+  fill.style.width = percent(result.probability);
+  cut.style.left = percent(result.threshold);
+  meter.append(fill, cut);
+  meter.setAttribute('aria-hidden', 'true');
+  const parts = [head, meter,
+    make('p', `${result.flagged ? 'Above' : 'Below'} the screening cut-off of ${percent(result.threshold)} (marked on the bar). The cut-off is set low on purpose, to miss few real cases.`)];
+  if (result.assumed.length) parts.push(make('p', `Typical values were assumed for: ${result.assumed.map((k) => label[k]).join(', ')}.`, 'note'));
+  if (result.variant === 'basic') parts.push(make('p', 'Scan results were left empty, so the model trained without them was used.', 'note'));
+  if (result.unusual.length) parts.push(make('p', `Outside what the study saw, so less reliable: ${result.unusual.map((k) => label[k]).join(', ')}.`, 'note'));
+
+  const top = result.factors.slice(0, 5), most = Math.max(...top.map(([, e]) => Math.abs(e)), 0.01);
+  const list = make('ul', '', 'factors');
+  for (const [key, effect] of top) {
+    const item = make('li'), track = make('span', '', 'track'), left = make('span'), right = make('span');
+    const bar = make('i', '', effect > 0 ? 'up' : 'down');
+    bar.style.width = (Math.abs(effect) / most * 100) + '%';
+    (effect > 0 ? right : left).append(bar);
+    track.append(left, right);
+    track.setAttribute('aria-hidden', 'true');
+    track.title = `${effect > 0 ? 'Raises' : 'Lowers'} the estimate (${Math.abs(effect).toFixed(2)} log-odds)`;
+    item.append(make('span', `${label[key]}: ${effect > 0 ? 'raises' : 'lowers'}`), track);
+    list.append(item);
+  }
+  const key = make('div', '', 'key');
+  for (const [name, colour] of [['Lowers', '--down'], ['Raises', '--up']]) {
+    const entry = make('span'), swatch = make('i');
+    swatch.style.background = `var(${colour})`;
+    entry.append(swatch, name);
+    key.append(entry);
+  }
+  parts.push(make('h3', 'What moved this estimate, compared with the average study patient'), key, list);
+  $('result').replaceChildren(...parts);
+}
 
 for (const b of document.querySelectorAll('[data-example]')) {
   b.onclick = () => {
-    const values = conditions[current][b.dataset.example];
-    Object.keys(conditions[current].fields).forEach((k, i) => { $('form').elements[k].value = values[i]; });
+    if (!models) return;
+    const values = models[current].examples[b.dataset.example];
+    for (const f of models[current].fields) $('form').elements[f.key].value = values[f.key];
     $('result').replaceChildren();
   };
 }
@@ -140,20 +200,31 @@ for (const b of document.querySelectorAll('[data-example]')) {
 $('form').oninput = () => $('result').replaceChildren();
 $('form').onsubmit = (event) => {
   event.preventDefault();
-  const { features, weights, intercept } = models[current];
-  const score = features.reduce((sum, f, i) => sum + weights[i] * Number($('form').elements[f].value), intercept);
-  const { phrase, diseaseIs } = conditions[current];
-  const likely = (score > 0) === diseaseIs;
-  $('result').replaceChildren(
-    make('strong', 'The model says ' + phrase + (likely ? ' is likely.' : ' is not likely.')),
-    make('span', 'This is a student project, not a diagnosis.'));
+  const spec = models[current];
+  const values = Object.fromEntries(spec.fields.map((f) => [f.key, $('form').elements[f.key].value]));
+  try {
+    // an unreadable number box reports '' too, so ask the browser before treating it as left empty
+    const unreadable = spec.fields.filter((f) => $('form').elements[f.key].validity.badInput);
+    if (unreadable.length) throw new Error(unreadable.map((f) => `${f.label}: not a number`).join('; '));
+    explain(spec, predict(spec, values));
+  } catch (error) {
+    $('result').replaceChildren(make('strong', 'Please check these: '), make('span', error.message));
+  }
 };
 
-show(current);
-fetch('models.json')
+fetch('model.json')
   .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then((json) => { models = json; $('check').disabled = false; })
-  .catch(() => { $('result').textContent = 'The models could not be loaded. Refresh to try again.'; });
+  .then((json) => {
+    models = json;
+    $('tabs').append(...Object.entries(models).map(([key, m]) => {
+      const b = Object.assign(make('button', m.title), { type: 'button', onclick: () => show(key) });
+      b.dataset.key = key;
+      return b;
+    }));
+    show(current);
+    $('estimate').disabled = false;
+  })
+  .catch(() => { $('accuracy').textContent = 'The models could not be loaded. Refresh to try again.'; });
 </script>
 </body>
 </html>

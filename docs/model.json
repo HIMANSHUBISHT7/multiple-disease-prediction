@@ -1,0 +1,854 @@
+{
+ "heart": {
+  "title": "Heart disease",
+  "outcome": "at least one heart artery more than half blocked",
+  "population": "303 patients sent for an angiogram at the Cleveland Clinic in the 1980s. The values come from a clinical work-up, including an exercise test.",
+  "fields": [
+   {
+    "key": "age",
+    "label": "Age (years)",
+    "min": 18,
+    "max": 100,
+    "optional": false,
+    "help": ""
+   },
+   {
+    "key": "sex",
+    "label": "Sex",
+    "options": [
+     [
+      "Female",
+      0
+     ],
+     [
+      "Male",
+      1
+     ]
+    ],
+    "optional": false,
+    "help": ""
+   },
+   {
+    "key": "cp",
+    "label": "Chest pain",
+    "options": [
+     [
+      "Typical angina",
+      1
+     ],
+     [
+      "Atypical angina",
+      2
+     ],
+     [
+      "Pain that is not angina",
+      3
+     ],
+     [
+      "No chest pain",
+      4
+     ]
+    ],
+    "optional": false,
+    "help": ""
+   },
+   {
+    "key": "trestbps",
+    "label": "Resting blood pressure, upper number (mm Hg)",
+    "min": 70,
+    "max": 250,
+    "optional": false,
+    "help": ""
+   },
+   {
+    "key": "chol",
+    "label": "Cholesterol (mg/dl)",
+    "min": 80,
+    "max": 700,
+    "optional": false,
+    "help": ""
+   },
+   {
+    "key": "fbs",
+    "label": "Fasting blood sugar above 120 mg/dl",
+    "options": [
+     [
+      "No",
+      0
+     ],
+     [
+      "Yes",
+      1
+     ]
+    ],
+    "optional": false,
+    "help": ""
+   },
+   {
+    "key": "restecg",
+    "label": "Resting ECG",
+    "options": [
+     [
+      "Normal",
+      0
+     ],
+     [
+      "ST-T wave abnormality",
+      1
+     ],
+     [
+      "Enlarged left ventricle (likely or definite)",
+      2
+     ]
+    ],
+    "optional": false,
+    "help": ""
+   },
+   {
+    "key": "thalach",
+    "label": "Highest heart rate in the exercise test",
+    "min": 60,
+    "max": 220,
+    "optional": false,
+    "help": ""
+   },
+   {
+    "key": "exang",
+    "label": "Exercise brought on angina",
+    "options": [
+     [
+      "No",
+      0
+     ],
+     [
+      "Yes",
+      1
+     ]
+    ],
+    "optional": false,
+    "help": ""
+   },
+   {
+    "key": "oldpeak",
+    "label": "ST depression in the exercise test (mm)",
+    "min": 0,
+    "max": 10,
+    "optional": false,
+    "help": ""
+   },
+   {
+    "key": "slope",
+    "label": "Slope of the ST segment at peak exercise",
+    "options": [
+     [
+      "Upsloping",
+      1
+     ],
+     [
+      "Flat",
+      2
+     ],
+     [
+      "Downsloping",
+      3
+     ]
+    ],
+    "optional": false,
+    "help": ""
+   },
+   {
+    "key": "ca",
+    "label": "Major vessels seen on fluoroscopy",
+    "options": [
+     [
+      "0",
+      0
+     ],
+     [
+      "1",
+      1
+     ],
+     [
+      "2",
+      2
+     ],
+     [
+      "3",
+      3
+     ]
+    ],
+    "optional": true,
+    "help": "Leave empty if not tested: a model without this test is used."
+   },
+   {
+    "key": "thal",
+    "label": "Thallium stress scan",
+    "options": [
+     [
+      "Normal",
+      3
+     ],
+     [
+      "Fixed defect",
+      6
+     ],
+     [
+      "Reversible defect",
+      7
+     ]
+    ],
+    "optional": true,
+    "help": "Leave empty if not tested: a model without this test is used."
+   }
+  ],
+  "examples": {
+   "low": {
+    "age": 41,
+    "sex": 0,
+    "cp": 2,
+    "trestbps": 118,
+    "chol": 204,
+    "fbs": 0,
+    "restecg": 0,
+    "thalach": 172,
+    "exang": 0,
+    "oldpeak": 0.2,
+    "slope": 1,
+    "ca": 0,
+    "thal": 3
+   },
+   "high": {
+    "age": 63,
+    "sex": 1,
+    "cp": 4,
+    "trestbps": 145,
+    "chol": 270,
+    "fbs": 0,
+    "restecg": 2,
+    "thalach": 115,
+    "exang": 1,
+    "oldpeak": 2.6,
+    "slope": 2,
+    "ca": 2,
+    "thal": 7
+   }
+  },
+  "basicDrops": [
+   "ca",
+   "thal"
+  ],
+  "seen": {
+   "age": [
+    29.0,
+    77.0
+   ],
+   "trestbps": [
+    94.0,
+    200.0
+   ],
+   "chol": [
+    126.0,
+    564.0
+   ],
+   "thalach": [
+    71.0,
+    202.0
+   ],
+   "oldpeak": [
+    0.0,
+    6.2
+   ]
+  },
+  "baseRate": 0.459,
+  "metrics": {
+   "full": {
+    "auc": 0.908,
+    "aucInterval": [
+     0.882,
+     0.944
+    ],
+    "sensitivity": 0.848,
+    "specificity": 0.798,
+    "brier": 0.121,
+    "calibration": [
+     [
+      "0% to 20%",
+      93,
+      0.11,
+      0.05
+     ],
+     [
+      "20% to 40%",
+      64,
+      0.3,
+      0.27
+     ],
+     [
+      "40% to 60%",
+      34,
+      0.49,
+      0.44
+     ],
+     [
+      "60% to 80%",
+      37,
+      0.69,
+      0.84
+     ],
+     [
+      "80% to 100%",
+      75,
+      0.9,
+      0.95
+     ]
+    ]
+   },
+   "basic": {
+    "auc": 0.87,
+    "aucInterval": [
+     0.837,
+     0.913
+    ],
+    "sensitivity": 0.845,
+    "specificity": 0.698,
+    "brier": 0.146,
+    "calibration": [
+     [
+      "0% to 20%",
+      89,
+      0.11,
+      0.06
+     ],
+     [
+      "20% to 40%",
+      65,
+      0.3,
+      0.35
+     ],
+     [
+      "40% to 60%",
+      45,
+      0.52,
+      0.49
+     ],
+     [
+      "60% to 80%",
+      38,
+      0.7,
+      0.76
+     ],
+     [
+      "80% to 100%",
+      66,
+      0.9,
+      0.91
+     ]
+    ]
+   }
+  },
+  "full": {
+   "intercept": -0.21666786909589988,
+   "terms": [
+    {
+     "key": "age",
+     "fill": 56.0,
+     "mean": 54.43894389438944,
+     "scale": 9.02373483119838,
+     "coef": 0.05498909129739475
+    },
+    {
+     "key": "sex",
+     "fill": 1.0,
+     "mean": 0.6798679867986799,
+     "scale": 0.46652707030245294,
+     "coef": 0.31825107275047915
+    },
+    {
+     "key": "trestbps",
+     "fill": 130.0,
+     "mean": 131.68976897689768,
+     "scale": 17.570681239512478,
+     "coef": 0.13713776824106572
+    },
+    {
+     "key": "chol",
+     "fill": 241.0,
+     "mean": 246.69306930693068,
+     "scale": 51.6914064726489,
+     "coef": 0.09010887268154562
+    },
+    {
+     "key": "fbs",
+     "fill": 0.0,
+     "mean": 0.1485148514851485,
+     "scale": 0.3556096038825341,
+     "coef": -0.04438428446260567
+    },
+    {
+     "key": "thalach",
+     "fill": 153.0,
+     "mean": 149.6072607260726,
+     "scale": 22.83722455049312,
+     "coef": -0.28196435389999047
+    },
+    {
+     "key": "exang",
+     "fill": 0.0,
+     "mean": 0.32673267326732675,
+     "scale": 0.4690185854386935,
+     "coef": 0.33255148507585236
+    },
+    {
+     "key": "oldpeak",
+     "fill": 0.8,
+     "mean": 1.0396039603960396,
+     "scale": 1.1591574732421364,
+     "coef": 0.29436437595458664
+    },
+    {
+     "key": "ca",
+     "fill": 0.0,
+     "mean": 0.6633663366336634,
+     "scale": 0.9328323142577896,
+     "coef": 0.4910620237643506
+    },
+    {
+     "key": "cp",
+     "fill": 4.0,
+     "levels": [
+      1.0,
+      2.0,
+      3.0,
+      4.0
+     ],
+     "weights": [
+      -0.08208517018315699,
+      -0.07532799381734803,
+      -0.20627605027735932,
+      0.36368665198655464
+     ],
+     "average": 0.09563293385191735
+    },
+    {
+     "key": "restecg",
+     "fill": 0.0,
+     "levels": [
+      0.0,
+      1.0,
+      2.0
+     ],
+     "weights": [
+      -0.09675112248612204,
+      0.008030943483694954,
+      0.08871761671111733
+     ],
+     "average": -0.004775869466086747
+    },
+    {
+     "key": "slope",
+     "fill": 1.0,
+     "levels": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "weights": [
+      -0.17775660590147435,
+      0.18825016258073815,
+      -0.01049611897057348
+     ],
+     "average": 0.002947743316541052
+    },
+    {
+     "key": "thal",
+     "fill": 3.0,
+     "levels": [
+      3.0,
+      6.0,
+      7.0
+     ],
+     "weights": [
+      -0.3037741772085366,
+      -0.001236898400059704,
+      0.3050085133172865
+     ],
+     "average": -0.0507271613337053
+    }
+   ],
+   "threshold": 0.414
+  },
+  "basic": {
+   "intercept": -0.4454182143718261,
+   "terms": [
+    {
+     "key": "age",
+     "fill": 56.0,
+     "mean": 54.43894389438944,
+     "scale": 9.02373483119838,
+     "coef": 0.164630275766492
+    },
+    {
+     "key": "sex",
+     "fill": 1.0,
+     "mean": 0.6798679867986799,
+     "scale": 0.46652707030245294,
+     "coef": 0.6088257327181745
+    },
+    {
+     "key": "trestbps",
+     "fill": 130.0,
+     "mean": 131.68976897689768,
+     "scale": 17.570681239512478,
+     "coef": 0.2035004222429768
+    },
+    {
+     "key": "chol",
+     "fill": 241.0,
+     "mean": 246.69306930693068,
+     "scale": 51.6914064726489,
+     "coef": 0.17234950426940074
+    },
+    {
+     "key": "fbs",
+     "fill": 0.0,
+     "mean": 0.1485148514851485,
+     "scale": 0.3556096038825341,
+     "coef": -0.00993625389968357
+    },
+    {
+     "key": "thalach",
+     "fill": 153.0,
+     "mean": 149.6072607260726,
+     "scale": 22.83722455049312,
+     "coef": -0.3843992197781395
+    },
+    {
+     "key": "exang",
+     "fill": 0.0,
+     "mean": 0.32673267326732675,
+     "scale": 0.4690185854386935,
+     "coef": 0.38337608413658275
+    },
+    {
+     "key": "oldpeak",
+     "fill": 0.8,
+     "mean": 1.0396039603960396,
+     "scale": 1.1591574732421364,
+     "coef": 0.4839509608256501
+    },
+    {
+     "key": "cp",
+     "fill": 4.0,
+     "levels": [
+      1.0,
+      2.0,
+      3.0,
+      4.0
+     ],
+     "weights": [
+      -0.2600461419399498,
+      -0.13371785428295307,
+      -0.3724755440949202,
+      0.7662207381458659
+     ],
+     "average": 0.21662024924777243
+    },
+    {
+     "key": "restecg",
+     "fill": 0.0,
+     "levels": [
+      0.0,
+      1.0,
+      2.0
+     ],
+     "weights": [
+      -0.14183722920241737,
+      0.014419542255458431,
+      0.1273988847750017
+     ],
+     "average": -0.008266364666148308
+    },
+    {
+     "key": "slope",
+     "fill": 1.0,
+     "levels": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "weights": [
+      -0.21935753017145615,
+      0.314370527302755,
+      -0.09503179930325603
+     ],
+     "average": 0.03586612789660248
+    }
+   ],
+   "threshold": 0.357
+  },
+  "external": [
+   {
+    "site": "Budapest",
+    "patients": 294,
+    "diseaseShare": 0.36,
+    "full": {
+     "auc": 0.895,
+     "aucInterval": [
+      0.855,
+      0.931
+     ],
+     "sensitivity": 0.689,
+     "specificity": 0.91
+    },
+    "basic": {
+     "auc": 0.891,
+     "aucInterval": [
+      0.849,
+      0.927
+     ],
+     "sensitivity": 0.84,
+     "specificity": 0.771
+    }
+   },
+   {
+    "site": "Long Beach veterans",
+    "patients": 200,
+    "diseaseShare": 0.74,
+    "full": {
+     "auc": 0.722,
+     "aucInterval": [
+      0.64,
+      0.8
+     ],
+     "sensitivity": 0.638,
+     "specificity": 0.725
+    },
+    "basic": {
+     "auc": 0.748,
+     "aucInterval": [
+      0.666,
+      0.825
+     ],
+     "sensitivity": 0.872,
+     "specificity": 0.392
+    }
+   },
+   {
+    "site": "Zurich and Basel",
+    "patients": 123,
+    "diseaseShare": 0.93,
+    "full": {
+     "auc": 0.728,
+     "aucInterval": [
+      0.515,
+      0.908
+     ],
+     "sensitivity": 0.696,
+     "specificity": 0.625
+    },
+    "basic": {
+     "auc": 0.754,
+     "aucInterval": [
+      0.589,
+      0.9
+     ],
+     "sensitivity": 0.852,
+     "specificity": 0.375
+    }
+   }
+  ]
+ },
+ "diabetes": {
+  "title": "Diabetes",
+  "outcome": "testing positive for diabetes",
+  "population": "768 women aged 21 or over of Pima Indian heritage. The model has never seen a man or a child, and may be wrong for other groups.",
+  "fields": [
+   {
+    "key": "preg",
+    "label": "Times pregnant",
+    "min": 0,
+    "max": 20,
+    "optional": false,
+    "help": ""
+   },
+   {
+    "key": "plas",
+    "label": "Glucose 2 hours after a sugar drink (mg/dl)",
+    "min": 40,
+    "max": 300,
+    "optional": false,
+    "help": "From an oral glucose tolerance test. A fasting reading is a different measurement."
+   },
+   {
+    "key": "pres",
+    "label": "Blood pressure, lower number (mm Hg)",
+    "min": 20,
+    "max": 140,
+    "optional": true,
+    "help": "Leave empty if unknown: a typical value is used."
+   },
+   {
+    "key": "mass",
+    "label": "Body mass index",
+    "min": 14,
+    "max": 70,
+    "optional": false,
+    "help": ""
+   },
+   {
+    "key": "pedi",
+    "label": "Diabetes pedigree score",
+    "min": 0.05,
+    "max": 2.5,
+    "optional": true,
+    "help": "The study's family-history score. Leave empty if unknown: a typical value is used."
+   },
+   {
+    "key": "age",
+    "label": "Age (years)",
+    "min": 21,
+    "max": 100,
+    "optional": false,
+    "help": ""
+   }
+  ],
+  "examples": {
+   "low": {
+    "preg": 1,
+    "plas": 92,
+    "pres": 68,
+    "mass": 23.5,
+    "pedi": 0.25,
+    "age": 25
+   },
+   "high": {
+    "preg": 6,
+    "plas": 172,
+    "pres": 82,
+    "mass": 36.8,
+    "pedi": 0.8,
+    "age": 48
+   }
+  },
+  "basicDrops": [],
+  "seen": {
+   "preg": [
+    0.0,
+    17.0
+   ],
+   "plas": [
+    44.0,
+    199.0
+   ],
+   "pres": [
+    24.0,
+    122.0
+   ],
+   "mass": [
+    18.2,
+    67.1
+   ],
+   "pedi": [
+    0.078,
+    2.42
+   ],
+   "age": [
+    21.0,
+    81.0
+   ]
+  },
+  "baseRate": 0.349,
+  "metrics": {
+   "full": {
+    "auc": 0.834,
+    "aucInterval": [
+     0.808,
+     0.865
+    ],
+    "sensitivity": 0.848,
+    "specificity": 0.64,
+    "brier": 0.158,
+    "calibration": [
+     [
+      "0% to 20%",
+      284,
+      0.12,
+      0.07
+     ],
+     [
+      "20% to 40%",
+      214,
+      0.29,
+      0.32
+     ],
+     [
+      "40% to 60%",
+      115,
+      0.49,
+      0.49
+     ],
+     [
+      "60% to 80%",
+      104,
+      0.7,
+      0.76
+     ],
+     [
+      "80% to 100%",
+      51,
+      0.86,
+      0.84
+     ]
+    ]
+   }
+  },
+  "full": {
+   "intercept": -0.7842147837218885,
+   "terms": [
+    {
+     "key": "preg",
+     "fill": 3.0,
+     "mean": 3.8450520833333335,
+     "scale": 3.3673836124089958,
+     "coef": 0.2975327411844197
+    },
+    {
+     "key": "plas",
+     "fill": 117.0,
+     "mean": 121.65625,
+     "scale": 30.418462775166116,
+     "coef": 0.8220385795891486
+    },
+    {
+     "key": "pres",
+     "fill": 72.0,
+     "mean": 72.38671875,
+     "scale": 12.088763750899638,
+     "coef": -0.008351117093690165
+    },
+    {
+     "key": "mass",
+     "fill": 32.3,
+     "mean": 32.45520833333333,
+     "scale": 6.870699333517456,
+     "coef": 0.4793943506354925
+    },
+    {
+     "key": "pedi",
+     "fill": 0.3725,
+     "mean": 0.47187630208333325,
+     "scale": 0.3311128160286291,
+     "coef": 0.22306398620876255
+    },
+    {
+     "key": "age",
+     "fill": 29.0,
+     "mean": 33.240885416666664,
+     "scale": 11.752572645994181,
+     "coef": 0.16863490985186116
+    }
+   ],
+   "threshold": 0.272
+  }
+ }
+}
