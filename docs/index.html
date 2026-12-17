@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disease risk demo (student project)</title>
+<meta name="description" content="A student machine-learning demo for heart disease, diabetes and stroke. Not a medical test.">
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light dark; --bg: #f6f7fb; --surface: #fff; --ink: #0f172a; --muted: #475569; --line: #dfe3ec; --accent: #4338ca; --accent-ink: #fff; --accent-soft: #eef0ff; --edge: #838da3; --warn: #b91c1c; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0b1020; --surface: #131a2e; --ink: #e8ecf6; --muted: #a3afc6; --line: #26304a; --accent: #9aa8ff; --accent-ink: #0b1020; --accent-soft: #1d2547; --edge: #5f6d91; --warn: #fca5a5; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 48px; }
+  .stripe { width: 80px; height: 6px; border-radius: 99px; background: linear-gradient(90deg, #0ea5e9, #6366f1, #f43f5e); }
+  h1 { margin: 16px 0 4px; font-size: clamp(1.7rem, 5vw, 2.3rem); line-height: 1.15; }
+  p { margin: 0; }
+  .muted { color: var(--muted); }
+  .warning { margin-top: 16px; padding: 12px 16px; border: 1px solid var(--warn); border-left-width: 6px; border-radius: 10px; background: var(--surface); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 12px; }
+  button { padding: 9px 16px; font: inherit; color: var(--ink); background: var(--accent-soft); border: 1px solid transparent; border-radius: 99px; cursor: pointer; }
+  button[aria-pressed="true"], button[type="submit"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  form { padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+  #fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  label { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; font-size: .92rem; font-weight: 600; }
+  label small { font-weight: 400; color: var(--warn); }
+  input, select { width: 100%; padding: 9px 10px; font: inherit; font-weight: 400; color: inherit; background: var(--surface); border: 1px solid var(--edge); border-radius: 10px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  #result { margin-top: 16px; }
+  #result:not(:empty) { padding: 16px 18px; background: var(--surface); border: 2px solid var(--accent); border-radius: 14px; }
+  #result strong { display: block; font-size: 1.15rem; }
+  footer { margin-top: 32px; font-size: .9rem; }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <div class="stripe" aria-hidden="true"></div>
+  <h1>Disease risk demo</h1>
+  <p class="muted">Three small machine-learning models from a student project. They run in your browser: nothing you type is sent anywhere.</p>
+  <p class="warning"><strong>This is not a medical test.</strong> The models are simple and their accuracy has not been checked. Do not make any health decision from them. If you are worried about your health, see a doctor.</p>
+
+  <div class="tabs" role="group" aria-label="Condition" id="tabs"></div>
+  <form id="form">
+    <div id="fields"></div>
+    <div class="actions">
+      <button type="submit" id="check" disabled>Check</button>
+      <button type="button" data-example="low">Fill a lower-risk example</button>
+      <button type="button" data-example="high">Fill a higher-risk example</button>
+    </div>
+  </form>
+  <div id="result" role="status"></div>
+
+  <footer class="muted"><a href="https://github.com/HIMANSHUBISHT7/multiple-disease-prediction">View the code</a></footer>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const make = (tag, text) => Object.assign(document.createElement(tag), { textContent: text ?? '' });
+const yesNo = [['No', 0], ['Yes', 1]];
+const sexes = [['Female', 0], ['Male', 1]];
+const codes = (...values) => values.map((v) => ['Code ' + v, v]);
+
+// Fields are keyed by the model's own feature names: [label, choices] or [label, min, max].
+const conditions = {
+  heart: {
+    name: 'Heart disease', phrase: 'heart disease', diseaseIs: false, // this model's class 0 is disease
+    fields: {
+      age: ['Age (years)', 1, 120], sex: ['Sex', sexes], cp: ['Chest pain type', codes(0, 1, 2, 3)],
+      trestbps: ['Resting blood pressure (mm Hg)', 50, 250], chol: ['Cholesterol (mg/dl)', 50, 700],
+      fbs: ['Fasting blood sugar above 120 mg/dl', yesNo], restecg: ['Resting ECG result', codes(0, 1, 2)],
+      thalach: ['Maximum heart rate reached', 50, 250], exang: ['Chest pain brought on by exercise', yesNo],
+      oldpeak: ['ST depression during exercise', 0, 10], slope: ['Slope of the ST segment', codes(0, 1, 2)],
+      ca: ['Major vessels seen on fluoroscopy', [0, 1, 2, 3, 4].map((v) => [v, v])], thal: ['Thalassemia code', codes(1, 2, 3)],
+    },
+    low: [30, 0, 2, 115, 180, 0, 1, 185, 0, 0, 2, 0, 2], high: [67, 1, 0, 160, 286, 0, 0, 108, 1, 3, 1, 3, 3],
+  },
+  diabetes: {
+    name: 'Diabetes', phrase: 'diabetes', diseaseIs: true,
+    fields: {
+      Pregnancies: ['Pregnancies', 0, 20], Glucose: ['Glucose level', 0, 400], BloodPressure: ['Blood pressure (mm Hg)', 0, 200],
+      SkinThickness: ['Skin thickness (mm)', 0, 100], Insulin: ['Insulin (mu U/ml)', 0, 900], BMI: ['Body mass index', 0, 80],
+      DiabetesPedigreeFunction: ['Diabetes pedigree function', 0, 3], Age: ['Age (years)', 1, 120],
+    },
+    low: [1, 85, 70, 20, 80, 22, 0.2, 25], high: [6, 180, 80, 30, 150, 38, 0.9, 52],
+  },
+  stroke: {
+    name: 'Stroke', phrase: 'a stroke', diseaseIs: true,
+    fields: {
+      gender: ['Sex', sexes], age: ['Age (years)', 1, 120], hypertension: ['High blood pressure', yesNo],
+      heart_disease: ['Heart disease', yesNo], ever_married: ['Ever married', yesNo],
+      work_type: ['Work type', [['Private', 0], ['Self-employed', 1], ['Government job', 2], ['Children', 3], ['Never worked', 4]],
+        'These codes are unverified and may not match the model.'],
+      Residence_type: ['Home area', [['Rural', 0], ['Urban', 1]]], avg_glucose_level: ['Average glucose level (mg/dl)', 30, 400],
+      bmi: ['Body mass index', 10, 80], smoking_status: ['Smoking', [['Never smoked', 0], ['Formerly smoked', 1], ['Smokes', 2], ['Unknown', 3]]],
+    },
+    low: [0, 30, 0, 0, 0, 0, 1, 90, 23, 0], high: [1, 80, 1, 1, 1, 1, 1, 230, 32, 1],
+  },
+};
+
+let models, current = 'heart';
+
+function control(key, [label, a, b]) {
+  const wrap = make('label');
+  wrap.append(make('span', label));
+  let input;
+  if (Array.isArray(a)) {
+    input = make('select');
+    input.append(new Option('Choose…', ''), ...a.map(([text, value]) => new Option(text, value)));
+    if (b) wrap.append(make('small', b));
+  } else {
+    input = Object.assign(make('input'), { type: 'number', min: a, max: b, step: 'any', inputMode: 'decimal' });
+  }
+  Object.assign(input, { name: key, required: true });
+  wrap.append(input);
+  return wrap;
+}
+
+function show(key) {
+  current = key;
+  for (const b of $('tabs').children) b.setAttribute('aria-pressed', String(b.dataset.key === key));
+  $('fields').replaceChildren(...Object.entries(conditions[key].fields).map(([k, f]) => control(k, f)));
+  $('result').replaceChildren();
+}
+
+$('tabs').append(...Object.entries(conditions).map(([key, c]) => {
+  const b = Object.assign(make('button', c.name), { type: 'button', onclick: () => show(key) });
+  b.dataset.key = key;
+  return b;
+}));
+
+for (const b of document.querySelectorAll('[data-example]')) {
+  b.onclick = () => {
+    const values = conditions[current][b.dataset.example];
+    Object.keys(conditions[current].fields).forEach((k, i) => { $('form').elements[k].value = values[i]; });
+    $('result').replaceChildren();
+  };
+}
+
+$('form').oninput = () => $('result').replaceChildren();
+$('form').onsubmit = (event) => {
+  event.preventDefault();
+  const { features, weights, intercept } = models[current];
+  const score = features.reduce((sum, f, i) => sum + weights[i] * Number($('form').elements[f].value), intercept);
+  const { phrase, diseaseIs } = conditions[current];
+  const likely = (score > 0) === diseaseIs;
+  $('result').replaceChildren(
+    make('strong', 'The model says ' + phrase + (likely ? ' is likely.' : ' is not likely.')),
+    make('span', 'This is a student project, not a diagnosis.'));
+};
+
+show(current);
+fetch('models.json')
+  .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then((json) => { models = json; $('check').disabled = false; })
+  .catch(() => { $('result').textContent = 'The models could not be loaded. Refresh to try again.'; });
+</script>
+</body>
+</html>

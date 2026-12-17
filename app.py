@@ -86,7 +86,8 @@ if selected == 'Heart Disease Prediction':
             # Make a prediction
             heart_disease_prediction = heart_disease_model.predict([input_data])
 
-            if heart_disease_prediction[0] == 1:
+            # The model was trained with class 0 = disease and class 1 = healthy (see README)
+            if heart_disease_prediction[0] == 0:
                 heart_disease_diagnosis = 'The patient is likely to have heart disease.'
             else:
                 heart_disease_diagnosis = 'The patient is not likely to have heart disease.'
